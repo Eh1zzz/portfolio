@@ -147,15 +147,19 @@
       repos.sort((a, b) => (b.stargazers_count - a.stargazers_count) || (new Date(b.pushed_at) - new Date(a.pushed_at)));
       repos = repos.slice(0, cfg.max || 9);
       if (!repos.length) { wrap.innerHTML = `<p class="repos-msg">No public repositories to show.</p>`; return; }
-      wrap.innerHTML = repos.map(r => `<a class="repo reveal" target="_blank" rel="noopener" href="${esc(r.html_url)}">
+      wrap.innerHTML = repos.map(r => {
+        const theme = LANG_THEME[r.language] || DEFAULT_REPO_THEME;
+        return `<a class="repo reveal" data-theme='${JSON.stringify(theme)}' target="_blank" rel="noopener" href="${esc(r.html_url)}">
         <div class="repo-top">${ICON.repo}<span class="repo-name">${esc(r.name)}</span></div>
         <p class="repo-desc">${esc(r.description || 'No description.')}</p>
         <div class="repo-foot">
-          ${r.language ? `<span><span class="dot"></span>${esc(r.language)}</span>` : ''}
+          ${r.language ? `<span><span class="dot" style="background:${theme[0]}"></span>${esc(r.language)}</span>` : ''}
           ${r.stargazers_count ? `<span>★ ${r.stargazers_count}</span>` : ''}
         </div>
-      </a>`).join('');
+      </a>`;
+      }).join('');
       revealObserve(wrap.querySelectorAll('.reveal'));
+      wrap.querySelectorAll('.repo').forEach(bindHoverTheme);
     } catch (e) {
       wrap.innerHTML = `<p class="repos-msg">Couldn't load repositories right now (${esc(e.message)}). See
         <a style="color:var(--c2)" target="_blank" rel="noopener" href="https://github.com/${esc(cfg.username)}">github.com/${esc(cfg.username)}</a>.</p>`;
@@ -187,11 +191,52 @@
   }
 
   /* ── CREATIVE FX (cursor glow, sheen, page retint on hover) ────────── */
-  function initFx() {
+  // Per-language palettes — a repo retints the page to its language's colours.
+  const LANG_THEME = {
+    JavaScript: ['#f7df1e', '#ffb84d', '#ff8a3d'],
+    TypeScript: ['#3178c6', '#5d8cff', '#8a7dff'],
+    HTML:       ['#e34f26', '#ff6b4d', '#ff3d77'],
+    CSS:        ['#2965f1', '#3dd7ff', '#5d8cff'],
+    SCSS:       ['#c6538c', '#ff3d77', '#c77dff'],
+    Python:     ['#3776ab', '#4dd0a0', '#ffd43b'],
+    Java:       ['#f89820', '#ff6b4d', '#b15dff'],
+    'C++':      ['#00599c', '#5d8cff', '#c77dff'],
+    C:          ['#5d6d7e', '#8a9bb5', '#b15dff'],
+    'C#':       ['#9b4f96', '#b15dff', '#6d8cff'],
+    Shell:      ['#4dd0a0', '#3dd7ff', '#6d8cff'],
+    PHP:        ['#777bb4', '#b15dff', '#c77dff'],
+    Vue:        ['#42b883', '#3dd7ff', '#6d8cff'],
+    Go:         ['#00add8', '#3dd7ff', '#5d8cff'],
+    Ruby:       ['#cc342d', '#ff3d77', '#ff6b4d'],
+    Dart:       ['#0175c2', '#3dd7ff', '#5d8cff'],
+    Kotlin:     ['#a97bff', '#b15dff', '#ff6b4d'],
+  };
+  const DEFAULT_REPO_THEME = ['#b15dff', '#6d8cff', '#3dd7ff'];
+
+  // Bind cursor sheen (--mx/--my) + whole-page retint (from data-theme) to a card.
+  function bindHoverTheme(card) {
     const root = document.documentElement;
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+    let theme = null;
+    try { theme = JSON.parse(card.dataset.theme || 'null'); } catch (e) {}
+    if (!(Array.isArray(theme) && theme.length >= 3)) return;
+    card.addEventListener('pointerenter', () => {
+      root.style.setProperty('--c1', theme[0]);
+      root.style.setProperty('--c2', theme[1]);
+      root.style.setProperty('--c3', theme[2]);
+    });
+    card.addEventListener('pointerleave', () => {
+      ['--c1', '--c2', '--c3'].forEach(v => root.style.removeProperty(v));
+    });
+  }
+
+  function initFx() {
     const glow = $('#cursor-glow');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     if (glow && !reduce) {
       addEventListener('pointermove', e => {
         glow.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
@@ -199,28 +244,7 @@
       }, { passive: true });
       document.addEventListener('mouseleave', () => { glow.style.opacity = '0'; });
     }
-
-    document.querySelectorAll('.proj').forEach(card => {
-      let theme = null;
-      try { theme = JSON.parse(card.dataset.theme || 'null'); } catch (e) {}
-      // cursor-tracking specular sheen
-      card.addEventListener('pointermove', e => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
-        card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
-      });
-      // retint the whole page to this project's palette
-      card.addEventListener('pointerenter', () => {
-        if (theme && theme.length >= 3) {
-          root.style.setProperty('--c1', theme[0]);
-          root.style.setProperty('--c2', theme[1]);
-          root.style.setProperty('--c3', theme[2]);
-        }
-      });
-      card.addEventListener('pointerleave', () => {
-        ['--c1', '--c2', '--c3'].forEach(v => root.style.removeProperty(v));
-      });
-    });
+    document.querySelectorAll('.proj').forEach(bindHoverTheme);
   }
 
   /* ── SCROLL REVEAL ─────────────────────────────────────────────────── */
