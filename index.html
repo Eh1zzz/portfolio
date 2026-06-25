@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio</title>
+  <meta name="description" content="Selected work — development & design.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- animated gradient backdrop -->
+  <div class="bg-mesh" aria-hidden="true"></div>
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav-logo" id="nav-logo">YN</a>
+    <nav class="nav-links" id="nav-links">
+      <a href="#work">Work</a>
+      <a href="#designs">Designs</a>
+      <a href="#about">About</a>
+      <a href="#contact" class="nav-cta">Contact</a>
+    </nav>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="hero-eyebrow" id="hero-eyebrow">Developer &amp; Designer</p>
+        <h1 class="hero-title" id="hero-title">Your Name</h1>
+        <p class="hero-tagline" id="hero-tagline"></p>
+        <div class="hero-cta" id="hero-cta"></div>
+      </div>
+      <div class="hero-scroll" aria-hidden="true"><span></span>scroll</div>
+    </section>
+
+    <!-- FEATURED WORK -->
+    <section class="section" id="work">
+      <div class="section-head">
+        <h2 class="section-title"><span class="idx">01</span> Featured Work</h2>
+        <p class="section-sub">Selected projects I designed &amp; built end to end.</p>
+      </div>
+      <div class="featured" id="featured"></div>
+    </section>
+
+    <!-- FIGMA DESIGNS -->
+    <section class="section" id="designs">
+      <div class="section-head">
+        <h2 class="section-title"><span class="idx">02</span> Designs</h2>
+        <p class="section-sub">Interactive Figma files &mdash; click in and explore.</p>
+      </div>
+      <div class="figma-list" id="figma-list"></div>
+    </section>
+
+    <!-- LIVE GITHUB -->
+    <section class="section" id="open-source">
+      <div class="section-head">
+        <h2 class="section-title"><span class="idx">03</span> From GitHub</h2>
+        <p class="section-sub">Latest public repositories, pulled live.</p>
+      </div>
+      <div class="repos" id="repos"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section about" id="about">
+      <div class="section-head">
+        <h2 class="section-title"><span class="idx">04</span> About</h2>
+      </div>
+      <div class="about-grid">
+        <p class="about-text" id="about-text"></p>
+        <div class="about-meta" id="about-meta"></div>
+      </div>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track" id="marquee-track"></div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section contact" id="contact">
+      <p class="contact-eyebrow">Let's build something</p>
+      <a class="contact-mail" id="contact-mail" href="#">get in touch</a>
+      <div class="contact-socials" id="contact-socials"></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span id="footer-name">Your Name</span>
+    <span>Built with HTML, CSS &amp; a little JavaScript.</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
