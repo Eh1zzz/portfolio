@@ -40,16 +40,18 @@
     const wrap = $('#featured');
     const list = D.featured || [];
     wrap.innerHTML = list.map(p => {
+      const theme = (Array.isArray(p.theme) && p.theme.length >= 3) ? p.theme : ['#ff5d73', '#b15dff', '#3dd7ff'];
+      const coverGrad = `linear-gradient(135deg, ${theme[0]}, ${theme[1]} 55%, ${theme[2]})`;
       const cover = p.image
         ? `<img class="cover-img" src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy">`
-        : `<div class="cover-grad" style="background:${esc(p.accent || 'var(--grad)')}"></div><div class="cover-mono">${esc(p.title)}</div>`;
+        : `<div class="cover-grad" style="background:${coverGrad}"></div><div class="cover-mono">${esc(p.title)}</div>`;
       const tech = (p.tech || []).map(t => `<span class="chip">${esc(t)}</span>`).join('');
       const live = p.links?.live
         ? `<a class="proj-link" target="_blank" rel="noopener" href="${esc(p.links.live)}">${ICON.ext} Live</a>`
         : `<span class="proj-link disabled">${ICON.ext} Live soon</span>`;
       const repo = p.links?.repo
         ? `<a class="proj-link" target="_blank" rel="noopener" href="${esc(p.links.repo)}">${ICON.repo} Code</a>` : '';
-      return `<article class="proj reveal">
+      return `<article class="proj reveal" data-theme='${JSON.stringify(theme)}'>
         <div class="proj-cover">${cover}</div>
         <div class="proj-body">
           <h3 class="proj-title">${esc(p.title)}</h3>
@@ -184,6 +186,43 @@
     sections.forEach(s => so.observe(s));
   }
 
+  /* ── CREATIVE FX (cursor glow, sheen, page retint on hover) ────────── */
+  function initFx() {
+    const root = document.documentElement;
+    const glow = $('#cursor-glow');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (glow && !reduce) {
+      addEventListener('pointermove', e => {
+        glow.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+        glow.style.opacity = '1';
+      }, { passive: true });
+      document.addEventListener('mouseleave', () => { glow.style.opacity = '0'; });
+    }
+
+    document.querySelectorAll('.proj').forEach(card => {
+      let theme = null;
+      try { theme = JSON.parse(card.dataset.theme || 'null'); } catch (e) {}
+      // cursor-tracking specular sheen
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+        card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+      });
+      // retint the whole page to this project's palette
+      card.addEventListener('pointerenter', () => {
+        if (theme && theme.length >= 3) {
+          root.style.setProperty('--c1', theme[0]);
+          root.style.setProperty('--c2', theme[1]);
+          root.style.setProperty('--c3', theme[2]);
+        }
+      });
+      card.addEventListener('pointerleave', () => {
+        ['--c1', '--c2', '--c3'].forEach(v => root.style.removeProperty(v));
+      });
+    });
+  }
+
   /* ── SCROLL REVEAL ─────────────────────────────────────────────────── */
   let revealIO;
   function revealObserve(nodes) {
@@ -206,6 +245,7 @@
     document.querySelectorAll('.section-head, .about-grid, .figma-item, .proj').forEach(n => n.classList.add('reveal'));
     revealObserve(document.querySelectorAll('.reveal'));
     initNav();
+    initFx();        // cursor glow, card sheen, hover page-retint
     renderRepos();   // async, reveals its own cards when done
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();

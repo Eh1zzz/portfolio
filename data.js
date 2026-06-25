@@ -42,7 +42,8 @@ window.PORTFOLIO = {
   ],
 
   /* ── FEATURED PROJECTS (curated — your best work) ────────────────────
-     accent: a CSS gradient used for the card's glow/header.
+     theme:  [c1, c2, c3] — three colours the WHOLE PAGE smoothly retints to
+             when this card is hovered (also used for the card's cover gradient).
      image:  optional screenshot path (drop files in assets/ and reference
              them like "assets/4kautos.png"). Leave "" for a gradient cover. */
   featured: [
@@ -56,7 +57,7 @@ window.PORTFOLIO = {
         "search/detail pages with Next.js. Live on Railway.",
       tech: ["Node.js", "Express", "MySQL", "Socket.IO", "Next.js", "Flutterwave", "Cloudflare R2"],
       links: { live: "https://4kautos-production.up.railway.app/", repo: "https://github.com/Eh1zzz/4kautos" },
-      accent: "linear-gradient(135deg, #ff5d73, #b15dff)",
+      theme: ["#ff6b4d", "#ff3d77", "#b15dff"],   // warm / fiery
       image: "",
     },
     {
@@ -69,7 +70,7 @@ window.PORTFOLIO = {
         "12 languages including right-to-left Arabic.",
       tech: ["Vanilla JS", "TMDB API", "Supabase", "i18n", "GitHub Pages"],
       links: { live: "https://eh1zzz.github.io/moviezDB/", repo: "https://github.com/Eh1zzz/moviezDB" },
-      accent: "linear-gradient(135deg, #b15dff, #3dd7ff)",
+      theme: ["#3dd7ff", "#6d8cff", "#c77dff"],   // cool / icy
       image: "",
     },
     // ⚠️ Add more featured projects here as needed (copy a block above).
