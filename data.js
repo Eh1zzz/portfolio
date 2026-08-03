@@ -54,9 +54,9 @@ window.PORTFOLIO = {
         "Full-stack vehicle marketplace: list and buy cars with buyer-protected " +
         "escrow (Flutterwave) and multi-rail payouts, real-time buyer–seller chat " +
         "over Socket.IO, image storage on Cloudflare R2, and server-rendered " +
-        "search/detail pages with Next.js. Live on Railway.",
+        "search/detail pages with Next.js. Live on Render.",
       tech: ["Node.js", "Express", "MySQL", "Socket.IO", "Next.js", "Flutterwave", "Cloudflare R2"],
-      links: { live: "https://4kautos-production.up.railway.app/", repo: "https://github.com/Eh1zzz/4kautos" },
+      links: { live: "https://fourkautos.onrender.com", repo: "https://github.com/Eh1zzz/4kautos" },
       theme: ["#ff6b4d", "#ff3d77", "#b15dff"],   // warm / fiery
       image: "",
     },
@@ -71,6 +71,33 @@ window.PORTFOLIO = {
       tech: ["Vanilla JS", "TMDB API", "Supabase", "i18n", "GitHub Pages"],
       links: { live: "https://eh1zzz.github.io/moviezDB/", repo: "https://github.com/Eh1zzz/moviezDB" },
       theme: ["#3dd7ff", "#6d8cff", "#c77dff"],   // cool / icy
+      image: "",
+    },
+    {
+      title: "LegalOS",
+      tagline: "A LegalTech super-app for Nigeria",
+      description:
+        "An end-to-end legal operations platform: identity & MFA, lawyer KYC verification, " +
+        "bookings with escrow payments and dual sign-off, CAC company registration, a document " +
+        "generator with PDF rendering, an encrypted document vault (AES-256-GCM), a verified-" +
+        "lawyer marketplace, conflict-of-interest checks and notifications. Next.js web app on a " +
+        "Node monorepo backend — live on Vercel, Render & TiDB.",
+      tech: ["Node.js", "Next.js", "React", "Prisma", "TiDB", "Escrow", "PDF · Crypto"],
+      links: { live: "https://legalos-web.vercel.app", repo: "" },
+      theme: ["#3b6fe0", "#6a5cff", "#12b5a5"],   // trust / legal-tech
+      image: "",
+    },
+    {
+      title: "Testi-Tech Global",
+      tagline: "Buy · Sell · Swap gadgets + repair — Benin City",
+      description:
+        "A marketing & lead-gen site for a gadget marketplace and repair shop: a filterable " +
+        "product catalogue, trade-in and contact forms (email via Resend with a WhatsApp " +
+        "fallback), a testimonials carousel, and local-business SEO with structured data. " +
+        "Migrated from a static build to Next.js 15 + React 19 — live on Vercel.",
+      tech: ["Next.js", "React", "Resend", "SEO · JSON-LD", "Vercel"],
+      links: { live: "https://testi-tech.vercel.app", repo: "https://github.com/Eh1zzz/testi-tech" },
+      theme: ["#1e90ff", "#00d4ff", "#7b5cff"],   // electric blue
       image: "",
     },
     // ⚠️ Add more featured projects here as needed (copy a block above).
@@ -93,6 +120,6 @@ window.PORTFOLIO = {
     max: 9,                 // how many repos to show
     excludeForks: true,     // hide forked repos
     // repos you don't want in the live grid (already featured, or private/junk):
-    exclude: ["moviezDB", "4kautos"],
+    exclude: ["moviezDB", "4kautos", "legalos", "testi-tech"],
   },
 };
