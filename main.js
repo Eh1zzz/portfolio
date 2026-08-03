@@ -160,6 +160,7 @@
       }).join('');
       revealObserve(wrap.querySelectorAll('.reveal'));
       wrap.querySelectorAll('.repo').forEach(bindHoverTheme);
+      if (MOTION) ScrollTrigger.refresh();
     } catch (e) {
       wrap.innerHTML = `<p class="repos-msg">Couldn't load repositories right now (${esc(e.message)}). See
         <a style="color:var(--c2)" target="_blank" rel="noopener" href="https://github.com/${esc(cfg.username)}">github.com/${esc(cfg.username)}</a>.</p>`;
@@ -247,12 +248,92 @@
     document.querySelectorAll('.proj').forEach(bindHoverTheme);
   }
 
+  /* ── SMOOTH SCROLL + MOTION (Lenis + GSAP) ─────────────────────────── */
+  const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let MOTION = false;   // set true once GSAP is registered & active (checked at call time)
+  let lenis = null;
+
+  function initSmoothMotion() {
+    if (REDUCE) return;                       // honour reduced-motion: no smoothing, no anim
+    const gsapReady = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
+    if (gsapReady) {
+      gsap.registerPlugin(ScrollTrigger);
+      document.documentElement.classList.add('gsap-on');
+      MOTION = true;
+    }
+    if (typeof Lenis !== 'undefined') {
+      lenis = new Lenis({ lerp: 0.11, smoothWheel: true });
+      if (gsapReady) {
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(t => lenis.raf(t * 1000));
+        gsap.ticker.lagSmoothing(0);
+      } else {
+        const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+        requestAnimationFrame(raf);
+      }
+    }
+  }
+
+  // Smooth-scroll in-page anchors through Lenis (falls back to native).
+  function initAnchorScroll() {
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const href = a.getAttribute('href');
+        if (href.length < 2) return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        e.preventDefault();
+        if (lenis) lenis.scrollTo(target, { offset: -70 });
+        else target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  }
+
+  // Hero entrance timeline.
+  function heroIntro() {
+    if (!MOTION) return;
+    gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.9 } })
+      .from('#hero-eyebrow', { opacity: 0, y: 20 })
+      .from('#hero-title',   { opacity: 0, y: 34 }, '-=0.6')
+      .from('#hero-tagline', { opacity: 0, y: 20 }, '-=0.6')
+      .from('#hero-cta > *', { opacity: 0, y: 16, stagger: 0.08 }, '-=0.5')
+      .from('.hero-scroll',  { opacity: 0 }, '-=0.3');
+  }
+
+  // Safety net: if any reveal is on-screen but still hidden after a beat
+  // (e.g. a ScrollTrigger misfire), force it visible so content never sticks.
+  function revealFailsafe() {
+    setTimeout(() => {
+      document.querySelectorAll('.reveal').forEach(n => {
+        const r = n.getBoundingClientRect();
+        const inView = r.top < innerHeight && r.bottom > 0;
+        if (inView && parseFloat(getComputedStyle(n).opacity) < 0.05) {
+          if (MOTION && typeof gsap !== 'undefined') gsap.set(n, { opacity: 1, y: 0 });
+          else n.classList.add('in');
+        }
+      });
+    }, 2600);
+  }
+
   /* ── SCROLL REVEAL ─────────────────────────────────────────────────── */
+  // GSAP ScrollTrigger when available (premium, staggered); IntersectionObserver
+  // fallback (.in class) otherwise or under reduced-motion.
   let revealIO;
   function revealObserve(nodes) {
+    nodes = [...nodes];
+    if (!nodes.length) return;
+    if (MOTION) {
+      nodes.forEach(n => {
+        gsap.fromTo(n, { opacity: 0, y: 28 }, {
+          opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: n, start: 'top 88%', once: true },
+        });
+      });
+      return;
+    }
     if (!revealIO) {
       revealIO = new IntersectionObserver(entries => {
-        entries.forEach((en, i) => { if (en.isIntersecting) { en.target.classList.add('in'); revealIO.unobserve(en.target); } });
+        entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); revealIO.unobserve(en.target); } });
       }, { rootMargin: '0px 0px -8% 0px' });
     }
     nodes.forEach(n => revealIO.observe(n));
@@ -260,6 +341,7 @@
 
   /* ── BOOT ──────────────────────────────────────────────────────────── */
   function init() {
+    initSmoothMotion();   // Lenis + GSAP first, so reveals/hero use them
     renderIdentity();
     renderFeatured();
     renderFigma();
@@ -269,8 +351,14 @@
     document.querySelectorAll('.section-head, .about-grid, .figma-item, .proj').forEach(n => n.classList.add('reveal'));
     revealObserve(document.querySelectorAll('.reveal'));
     initNav();
+    initAnchorScroll();
     initFx();        // cursor glow, card sheen, hover page-retint
+    heroIntro();     // hero entrance timeline
     renderRepos();   // async, reveals its own cards when done
+    if (MOTION) requestAnimationFrame(() => ScrollTrigger.refresh());
+    revealFailsafe();
   }
-  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+  // Boot on window 'load' so the CDN scripts (Lenis/GSAP) are guaranteed ready.
+  if (document.readyState === 'complete') init();
+  else window.addEventListener('load', init);
 })();
